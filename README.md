@@ -35,7 +35,7 @@ This is just a fork of [epr](https://github.com/wustho/epr) with these extra fea
 - Via Pip+Git
 
   ```shell
-  pip3 install git+https://github.com/wustho/epy
+  pip3 install git+https://github.com/anmcarrow/epy-ng.git
   ```
 
 - Via AUR
@@ -46,10 +46,34 @@ This is just a fork of [epr](https://github.com/wustho/epr) with these extra fea
 
 - Windows Binary
 
-  Standalone binary for Windows is available at [release page](https://github.com/wustho/epy/releases).
+  Standalone binary for Windows is available at the [release page](https://github.com/anmcarrow/epy-ng/releases).
+
+## Install and run from source
+
+Requires Python 3.8 or later and Poetry. From the repository root, install the project
+and its development dependencies with Poetry:
+
+```shell
+poetry install
+poetry run epy "/path/to/your book.epub"
+```
+
+Run the test suite and build the source distribution and wheel with:
+
+```shell
+poetry run pytest -vv
+poetry build
+```
+
+To install the checked-out source into the active Python environment with pip instead:
+
+```shell
+python -m pip install .
+epy "/path/to/your book.epub"
+```
 
 ## Usage
-- `epy /path/to/your/book/book.epub` (Remember to make sure your book's title doesn't contain any spaces)
+- `epy /path/to/your/book/book.epub` (quote the path if it contains spaces)
 - **c** Switching the color profile
 - **Shift + h** Previous chapter
 - **Shift + l** Next chapter
