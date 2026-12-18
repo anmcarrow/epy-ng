@@ -191,6 +191,13 @@ so line scrolling navigation will act as scrolling page and textwidth is not adj
 
 ## Changelog
 
+- `Unreleased`: Added CodeQL security scanning and macOS CI coverage.
+
+- `v2026.12.18`: Renamed the PyPI distribution to `epy-ng-reader`; the installed command remains `epy`.
+  Added Python 3.13 compatibility, improved security handling of URLs and ebook files, and added
+  resource limits and temporary-file cleanup. The package now includes release artifact checks
+  and refuses to load when the legacy `epy-reader` distribution is also installed.
+
 - `v2021.10.23`: Major refactoring which harness a lot of new stuff in `python>=3.7`
   and `epy` won't be backward compatible with older python version and older configuration.
 
