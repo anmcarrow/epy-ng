@@ -99,13 +99,20 @@ The PyPI distribution is named `epy-ng-reader`; the installed command remains `e
 - **Shift + c** Open the book cover, if available
 - **Shift + o** Toggle symbol-based image previews
 - **s** Show or hide progress
+- **?** Show the active key bindings
 
 `OpenImage`, `OpenCover` and `ToggleSymbolImage` can be changed in the
 configuration file. Existing bindings are preserved: if a new default key is
 already assigned, its new action remains unassigned. Check **?** for the active
-bindings. Symbol preview is off at startup; toggle it with **Shift + o**, close
-the confirmation with **q**, then open a cover or illustration as above. Press
-any key to close the preview. It uses monochrome characters, not pixel graphics.
+bindings. **o** opens only illustrations visible on the current page; if there
+are several, select one with the scroll keys and press Enter. **Shift + c**
+opens the cover when available in EPUB, FB2, MOBI and AZW books.
+
+Symbol preview is off at startup. To use it, press **Shift + o**, close the
+confirmation with **q**, then press **Shift + c** for the cover or **o** for an
+illustration. Press any key to close the preview; press **Shift + o** again to
+disable the mode. It displays PNG, JPEG and GIF images as approximate
+monochrome characters, not pixel graphics, and resets when a book is reopened.
 
 PNG, JPEG and GIF images can be previewed in iTerm2 with **o** for an
 illustration and **Shift + c** for the cover. Set `"InlineImagePreview": false`
@@ -209,10 +216,12 @@ so line scrolling navigation will act as scrolling page and textwidth is not adj
 
 ## Changelog
 
-- `v2026.12.18.1`: Added CodeQL security scanning and macOS CI coverage; improved parsing
-  performance for long lists and indented text; added opening book covers and
-  in-terminal image previews in iTerm2 and optional symbol-based previews; updated
-  Poetry development dependency configuration.
+- `v2026.12.18.1`: Added cover extraction for EPUB, FB2, MOBI and AZW; **Shift + c**
+  opens the cover and **o** opens a visible illustration. Added PNG/JPEG/GIF
+  previews in iTerm2 and an optional monochrome symbol preview toggled with
+  **Shift + o**, with external-viewer fallback when appropriate. Added CodeQL
+  security scanning and macOS CI coverage, improved parsing performance for
+  long lists and indented text, and updated Poetry development dependencies.
 
 - `v2026.12.18`: Renamed the PyPI distribution to `epy-ng-reader`; the installed command remains `epy`.
   Added Python 3.13 compatibility, improved security handling of URLs and ebook files, and added
