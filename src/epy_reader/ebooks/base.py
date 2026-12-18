@@ -1,5 +1,5 @@
 import xml.etree.ElementTree as ET
-from typing import Tuple, Union
+from typing import Optional, Tuple, Union
 
 from epy_reader.models import BookMetadata, TocEntry
 
@@ -46,6 +46,9 @@ class Ebook:
 
     def get_img_bytestr(self, impath: str) -> Tuple[str, bytes]:
         raise NotImplementedError("Ebook.get_img_bytestr() not implemented")
+
+    def get_cover(self) -> Optional[Tuple[str, bytes]]:
+        return None
 
     def cleanup(self) -> None:
         raise NotImplementedError("Ebook.cleanup() not implemented")

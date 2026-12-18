@@ -35,6 +35,7 @@ DICT_PRESET_LIST = (
 @dataclass(frozen=True)
 class Settings:
     DefaultViewer: str = "auto"
+    InlineImagePreview: bool = True
     DictionaryClient: str = "auto"
     ShowProgressIndicator: bool = True
     PageScrollAnimation: bool = True
@@ -72,6 +73,8 @@ class CfgDefaultKeymaps:
     TableOfContents: str = "t"
     Follow: str = "f"
     OpenImage: str = "o"
+    OpenCover: str = "C"
+    ToggleSymbolImage: str = "O"
     RegexSearch: str = "/"
     ShowHideProgress: str = "s"
     MarkPosition: str = "m"
@@ -117,6 +120,8 @@ class Keymap:
     Metadata: Tuple[Key, ...]
     NextChapter: Tuple[Key, ...]
     OpenImage: Tuple[Key, ...]
+    OpenCover: Tuple[Key, ...]
+    ToggleSymbolImage: Tuple[Key, ...]
     PageDown: Tuple[Key, ...]
     PageUp: Tuple[Key, ...]
     PrevChapter: Tuple[Key, ...]

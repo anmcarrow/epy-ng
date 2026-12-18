@@ -36,6 +36,12 @@ from epy_reader.parser import parse_html
 from epy_reader.settings import DoubleSpreadPadding
 from epy_reader.speakers import SpeakerBaseModel
 from epy_reader.state import State
+from epy_reader.terminal_image import (
+    image_to_symbols,
+    is_supported_image,
+    supports_iterm_preview,
+    write_iterm_image,
+)
 from epy_reader.utils import (
     choice_win,
     construct_relative_reading_state,
@@ -75,6 +81,7 @@ class Reader:
         self.keymap_user_dict = config.keymap_user_dict
 
         self.seamless = self.setting.SeamlessBetweenChapters
+        self.symbol_image_preview = False
 
         # keys that will make
         # windows exit and return the said key
@@ -241,7 +248,52 @@ class Reader:
 
         return self._image_viewer
 
+    @property
+    def inline_image_preview(self) -> bool:
+        return (
+            self.setting.InlineImagePreview
+            and hasattr(sys.stdout, "buffer")
+            and supports_iterm_preview(os.environ, sys.stdout.isatty())
+        )
+
+    def toggle_symbol_image(self):
+        self.symbol_image_preview = not self.symbol_image_preview
+        mode = "enabled" if self.symbol_image_preview else "disabled"
+        return self.show_win_error(
+            "Symbol image preview",
+            f"Symbol image preview {mode}. Press q to return.",
+            self.keymap.ToggleSymbolImage,
+        )
+
     def open_image(self, pad, name, bstr):
+        if self.symbol_image_preview:
+            rows, cols = self.screen.getmaxyx()
+            lines = image_to_symbols(bstr, rows - 2, cols - 1)
+            self.screen.clear()
+            try:
+                for row, line in enumerate(lines):
+                    self.screen.addnstr(row, 0, line, cols - 1)
+                self.screen.addnstr(rows - 1, 0, "Press any key to return.", cols - 1)
+                self.screen.refresh()
+                key = pad.getch()
+                return key if key == Key(curses.KEY_RESIZE) else NoUpdate()
+            finally:
+                self.screen.clear()
+                self.screen.refresh()
+
+        if self.inline_image_preview and is_supported_image(bstr):
+            rows, cols = self.screen.getmaxyx()
+            self.screen.clear()
+            self.screen.addnstr(rows - 1, 0, "Press any key to return.", cols - 1)
+            self.screen.refresh()
+            try:
+                write_iterm_image(sys.stdout.buffer, bstr, rows - 2, cols - 1)
+                key = pad.getch()
+                return key if key == Key(curses.KEY_RESIZE) else NoUpdate()
+            finally:
+                self.screen.clear()
+                self.screen.refresh()
+
         viewer = self.image_viewer
         if not viewer:
             raise RuntimeError("No image viewer is available.")
@@ -265,6 +317,17 @@ class Reader:
         finally:
             os.remove(path)
         return k
+
+    def open_cover(self, pad):
+        try:
+            cover = self.ebook.get_cover()
+            if cover is None:
+                return self.show_win_error("Cover", "No cover is available for this book.", tuple())
+            return self.open_image(pad, *cover)
+        except Exception as e:
+            if DEBUG:
+                raise
+            return self.show_win_error("Error Opening Cover", str(e), tuple())
 
     def show_loader(self, *, loader_str: str = "\u231B", subtext: Optional[str] = None):
         self.screen.clear()
@@ -1268,7 +1331,17 @@ class Reader:
                             # y = ret_object
                             reading_state = ret_object
 
-                    elif k in self.keymap.OpenImage and self.image_viewer:
+                    elif k in self.keymap.ToggleSymbolImage:
+                        k = self.toggle_symbol_image()
+                        continue
+
+                    elif k in self.keymap.OpenCover:
+                        k = self.open_cover(board)
+                        continue
+
+                    elif k in self.keymap.OpenImage and (
+                        self.symbol_image_preview or self.inline_image_preview or self.image_viewer
+                    ):
                         imgs_in_screen = list(
                             set(
                                 range(reading_state.row, reading_state.row + rows * self.spread + 1)

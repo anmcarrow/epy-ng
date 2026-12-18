@@ -5,7 +5,7 @@ import zipfile
 import zlib
 from pathlib import PurePosixPath, PureWindowsPath
 from typing import Dict, List, Optional, Sequence, Tuple, Union
-from urllib.parse import unquote, urljoin
+from urllib.parse import unquote, urljoin, urlsplit
 
 from epy_reader.ebooks.base import MAX_BOOK_FILE_BYTES, MAX_IMAGE_BYTES, Ebook
 from epy_reader.models import BookMetadata, TocEntry
@@ -257,6 +257,47 @@ class Epub(Ebook):
     def get_img_bytestr(self, impath: str) -> Tuple[str, bytes]:
         assert isinstance(self.file, zipfile.ZipFile)
         return impath, self._read_member(impath, MAX_IMAGE_BYTES)
+
+    @staticmethod
+    def _cover_href(content_opf: ET.ElementTree) -> Optional[str]:
+        items = content_opf.findall("OPF:manifest/OPF:item", Epub.NAMESPACE)
+        cover = next(
+            (item for item in items if "cover-image" in item.get("properties", "").split()),
+            None,
+        )
+        if cover is None:
+            metadata = content_opf.find("OPF:metadata/OPF:meta[@name='cover']", Epub.NAMESPACE)
+            cover_id = metadata.get("content") if metadata is not None else None
+            cover = next((item for item in items if cover_id and item.get("id") == cover_id), None)
+        if cover is None or not cover.get("media-type", "").startswith("image/"):
+            return None
+
+        href = cover.get("href")
+        if not href:
+            return None
+        url = urlsplit(href)
+        path = unquote(url.path)
+        if (
+            url.scheme
+            or url.netloc
+            or url.query
+            or url.fragment
+            or not path
+            or "\\" in path
+            or path.startswith("/")
+            or ".." in path.split("/")
+        ):
+            raise ValueError("Unsafe cover image path.")
+        return path
+
+    def get_cover(self) -> Optional[Tuple[str, bytes]]:
+        content_opf = ET.ElementTree(
+            ET.fromstring(self._read_member(self.root_filepath, MAX_XML_BYTES))
+        )
+        href = self._cover_href(content_opf)
+        if href is None:
+            return None
+        return self.get_img_bytestr(self.root_dirpath + href)
 
     def cleanup(self) -> None:
         if isinstance(self.file, zipfile.ZipFile):

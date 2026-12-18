@@ -23,6 +23,13 @@ class Config(AppData):
             Config.validate_user_config(cfg_user, setting_dict, keymap_dict)
             setting_dict = Config.update_dict(setting_dict, cfg_user["Setting"])
             keymap_dict = Config.update_dict(keymap_dict, cfg_user["Keymap"])
+            for new_key in ("OpenCover", "ToggleSymbolImage"):
+                if new_key not in cfg_user["Keymap"] and any(
+                    keymap_dict[new_key] in value
+                    for key, value in cfg_user["Keymap"].items()
+                    if key in keymap_dict and isinstance(value, str)
+                ):
+                    keymap_dict = {**keymap_dict, new_key: ""}
         else:
             self.save({"Setting": setting_dict, "Keymap": keymap_dict})
 

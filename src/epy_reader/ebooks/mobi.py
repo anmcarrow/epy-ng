@@ -3,7 +3,7 @@ import os
 import shutil
 import tempfile
 import xml.etree.ElementTree as ET
-from typing import Tuple, Union
+from typing import Optional, Tuple, Union
 
 from epy_reader.ebooks.base import MAX_BOOK_FILE_BYTES, MAX_IMAGE_BYTES
 from epy_reader.ebooks.epub import MAX_ARCHIVE_MEMBER_BYTES, MAX_XML_BYTES, Epub
@@ -82,6 +82,17 @@ class Mobi(Epub):
         # if impath "Images/asdf.png" is problematic
         image_path = resolve_inside(self.root_dirpath, impath)
         return impath, read_limited_file(image_path, MAX_IMAGE_BYTES)
+
+    def get_cover(self) -> Optional[Tuple[str, bytes]]:
+        content_opf = ET.ElementTree(
+            ET.fromstring(
+                read_limited_file(os.path.join(self.root_dirpath, "content.opf"), MAX_XML_BYTES)
+            )
+        )
+        href = self._cover_href(content_opf)
+        if href is None:
+            return None
+        return self.get_img_bytestr(href)
 
     def cleanup(self) -> None:
         assert isinstance(self.file, str)

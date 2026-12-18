@@ -1,7 +1,7 @@
 import base64
 import os
 import xml.etree.ElementTree as ET
-from typing import List, Tuple, Union
+from typing import List, Optional, Tuple, Union
 
 from epy_reader.ebooks import Ebook
 from epy_reader.ebooks.base import MAX_BOOK_FILE_BYTES, MAX_IMAGE_BYTES
@@ -66,7 +66,7 @@ class FictionBook(Ebook):
     def get_img_bytestr(self, imgid: str) -> Tuple[str, bytes]:
         # TODO: test if image works
         imgid = imgid.replace("#", "")
-        img_elem = self.root.find("*[@id='{}']".format(imgid))
+        img_elem = next((item for item in self.root if item.get("id") == imgid), None)
         assert img_elem is not None
         imgtype = img_elem.get("content-type")
         img_elem_text = img_elem.text
@@ -82,6 +82,20 @@ class FictionBook(Ebook):
         if len(image_bytes) > MAX_IMAGE_BYTES:
             raise ValueError("FB2 image exceeds the size limit.")
         return imgid + "." + imgtype.split("/")[1], image_bytes
+
+    def get_cover(self) -> Optional[Tuple[str, bytes]]:
+        image = self.root.find(
+            "FB2:description/FB2:title-info/FB2:coverpage/FB2:image",
+            FictionBook.NAMESPACE,
+        )
+        if image is None:
+            return None
+        href = image.get("{http://www.w3.org/1999/xlink}href", "")
+        if not href.startswith("#") or len(href) == 1:
+            return None
+        if not any(item.get("id") == href[1:] for item in self.root):
+            return None
+        return self.get_img_bytestr(href)
 
     def cleanup(self) -> None:
         return

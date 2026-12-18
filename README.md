@@ -95,8 +95,26 @@ The PyPI distribution is named `epy-ng-reader`; the installed command remains `e
 - **q** Quit
 - **-** Shrink the text
 - **+** Enlarge the text
-- **o** Open an image
+- **o** Open an illustration visible on the current page
+- **Shift + c** Open the book cover, if available
+- **Shift + o** Toggle symbol-based image previews
 - **s** Show or hide progress
+
+`OpenImage`, `OpenCover` and `ToggleSymbolImage` can be changed in the
+configuration file. Existing bindings are preserved: if a new default key is
+already assigned, its new action remains unassigned. Check **?** for the active
+bindings. Symbol preview is off at startup; toggle it with **Shift + o**, close
+the confirmation with **q**, then open a cover or illustration as above. Press
+any key to close the preview. It uses monochrome characters, not pixel graphics.
+
+PNG, JPEG and GIF images can be previewed in iTerm2 with **o** for an
+illustration and **Shift + c** for the cover. Set `"InlineImagePreview": false`
+in the `Setting` section of the configuration file to disable the iTerm2
+preview. It is not supported inside tmux or screen; when symbol preview is off,
+other terminals and formats use the configured external viewer. Zed's
+integrated terminal does not support the required graphics protocols; use
+symbol preview there if preferred. Images are not yet displayed automatically
+among the book's text.
 
 ## Color profiles
 In the config file you will see the following section.
@@ -191,8 +209,10 @@ so line scrolling navigation will act as scrolling page and textwidth is not adj
 
 ## Changelog
 
-- `Unreleased`: Added CodeQL security scanning and macOS CI coverage; improved parsing
-  performance for long lists and indented text.
+- `v2026.12.18.1`: Added CodeQL security scanning and macOS CI coverage; improved parsing
+  performance for long lists and indented text; added opening book covers and
+  in-terminal image previews in iTerm2 and optional symbol-based previews; updated
+  Poetry development dependency configuration.
 
 - `v2026.12.18`: Renamed the PyPI distribution to `epy-ng-reader`; the installed command remains `epy`.
   Added Python 3.13 compatibility, improved security handling of URLs and ebook files, and added
