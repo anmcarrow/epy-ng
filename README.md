@@ -1,7 +1,7 @@
 # `$ epy`
 
-[![Build and tests](https://github.com/anmcarrow/epy-ng/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/anmcarrow/epy-ng/actions/workflows/tests.yml)
-[![CodeQL security scan](https://github.com/anmcarrow/epy-ng/actions/workflows/codeql.yml/badge.svg?branch=master)](https://github.com/anmcarrow/epy-ng/actions/workflows/codeql.yml)
+[![Build and tests](https://github.com/anmcarrow/epy-ng/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/anmcarrow/epy-ng/actions/workflows/tests.yml)
+[![CodeQL security scan](https://github.com/anmcarrow/epy-ng/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/anmcarrow/epy-ng/actions/workflows/codeql.yml)
 [![PyPI version](https://img.shields.io/pypi/v/epy-ng-reader)](https://pypi.org/project/epy-ng-reader/)
 [![Python versions](https://img.shields.io/pypi/pyversions/epy-ng-reader)](https://pypi.org/project/epy-ng-reader/)
 [![License](https://img.shields.io/pypi/l/epy-ng-reader)](https://pypi.org/project/epy-ng-reader/)

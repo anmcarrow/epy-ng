@@ -2,9 +2,9 @@ name: CodeQL security scan
 
 on:
   push:
-    branches: [dev, master]
+    branches: [dev, main, master]
   pull_request:
-    branches: [dev, master]
+    branches: [dev, main, master]
   schedule:
     - cron: "31 4 * * 1"
   workflow_dispatch:

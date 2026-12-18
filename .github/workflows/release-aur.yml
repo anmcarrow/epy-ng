@@ -3,7 +3,7 @@ name: Release to AUR
 on:
   workflow_dispatch:
   push:
-    branches: [master]
+    branches: [main]
     paths:
       - src/**
       - tests/**
@@ -26,7 +26,7 @@ jobs:
           bash build/gen_pkgbuild.sh > ./tmp/PKGBUILD
           cat ./tmp/PKGBUILD
       - name: Publish AUR package
-        if: github.ref == 'refs/heads/master'
+        if: github.ref == 'refs/heads/main'
         uses: KSXGitHub/github-actions-deploy-aur@695685e2a5118b5ecfc54630efde443ce58bc173 # v2.2.5
         with:
           pkgname: epy-git
