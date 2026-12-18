@@ -1,11 +1,11 @@
 [tool.poetry]
-name = "epy-reader"
-version = "2023.6.11"
-description = "TUI Ebook Reader"
+name = "epy-ng-reader"
+version = "2026.12.18"
+description = "Terminal ebook reader (epy-ng)"
 authors = ["Benawi Adha <benawiadha@gmail.com>"]
 license = "GPL-3.0"
 readme = "README.md"
-repository = "https://github.com/wustho/epy"
+repository = "https://github.com/anmcarrow/epy-ng"
 keywords = ["ebook", "epub", "epub3", "fb2", "mobi", "azw3", "TUI", "ebook reader"]
 packages = [
     { include = "epy_reader", from = "src" }
@@ -29,7 +29,7 @@ mypy = "^0.981"
 pytest = "^7.1.3"
 isort = "^5.10.1"
 build = "^0.8.0"
-twine = "^4.0.1"
+twine = "^5.1.1"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]

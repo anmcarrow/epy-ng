@@ -7,7 +7,7 @@ from pathlib import PurePosixPath, PureWindowsPath
 from typing import Dict, List, Optional, Sequence, Tuple, Union
 from urllib.parse import unquote, urljoin
 
-from epy_reader.ebooks.base import MAX_BOOK_FILE_BYTES, Ebook
+from epy_reader.ebooks.base import MAX_BOOK_FILE_BYTES, MAX_IMAGE_BYTES, Ebook
 from epy_reader.models import BookMetadata, TocEntry
 
 # TODO: to be deprecated
@@ -16,7 +16,6 @@ DEBUG = False
 MAX_ARCHIVE_ENTRIES = 10000
 MAX_ARCHIVE_TOTAL_BYTES = 512 * 1024 * 1024
 MAX_ARCHIVE_MEMBER_BYTES = 64 * 1024 * 1024
-MAX_IMAGE_BYTES = 20 * 1024 * 1024
 MAX_XML_BYTES = 10 * 1024 * 1024
 
 

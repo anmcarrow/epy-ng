@@ -20,10 +20,19 @@ jobs:
         run: |
           python -m pip install poetry==1.8.5
           poetry install --no-interaction
+      - name: Verify release tag
+        run: test "$GITHUB_REF_NAME" = "v$(poetry version --short)"
       - name: Run tests
         run: poetry run pytest -q
       - name: Build distributions
         run: poetry build
+      - name: Validate distributions
+        run: poetry run twine check dist/*
+      - name: Install built wheel and smoke-test CLI
+        run: |
+          python -m venv "$RUNNER_TEMP/epy-wheel-test"
+          "$RUNNER_TEMP/epy-wheel-test/bin/python" -m pip install dist/*.whl
+          "$RUNNER_TEMP/epy-wheel-test/bin/epy" --version
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: python-package-distributions
@@ -34,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/p/epy-reader
+      url: https://pypi.org/p/epy-ng-reader
     permissions:
       id-token: write
     steps:

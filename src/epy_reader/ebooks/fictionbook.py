@@ -4,6 +4,7 @@ import xml.etree.ElementTree as ET
 from typing import List, Tuple, Union
 
 from epy_reader.ebooks import Ebook
+from epy_reader.ebooks.base import MAX_BOOK_FILE_BYTES, MAX_IMAGE_BYTES
 from epy_reader.models import BookMetadata, TocEntry
 
 
@@ -12,11 +13,12 @@ class FictionBook(Ebook):
 
     def __init__(self, filefb: str):
         self.path = os.path.abspath(filefb)
+        if os.path.getsize(self.path) > MAX_BOOK_FILE_BYTES:
+            raise ValueError("FB2 exceeds the input file size limit.")
         self.file = filefb
 
         # populate these attribute
         # by calling self.initialize()
-        self.root: ET.Element
 
     def get_meta(self) -> BookMetadata:
         title_elem = self.root.find(".//FB2:book-title", FictionBook.NAMESPACE)
@@ -70,7 +72,16 @@ class FictionBook(Ebook):
         img_elem_text = img_elem.text
         assert imgtype is not None
         assert img_elem_text is not None
-        return imgid + "." + imgtype.split("/")[1], base64.b64decode(img_elem_text)
+        max_encoded_chars = 4 * ((MAX_IMAGE_BYTES + 2) // 3)
+        if len(img_elem_text) > max_encoded_chars * 2:
+            raise ValueError("FB2 image exceeds the size limit.")
+        encoded_image = "".join(char for char in img_elem_text if not char.isspace())
+        if len(encoded_image) > max_encoded_chars:
+            raise ValueError("FB2 image exceeds the size limit.")
+        image_bytes = base64.b64decode(encoded_image, validate=True)
+        if len(image_bytes) > MAX_IMAGE_BYTES:
+            raise ValueError("FB2 image exceeds the size limit.")
+        return imgid + "." + imgtype.split("/")[1], image_bytes
 
     def cleanup(self) -> None:
         return

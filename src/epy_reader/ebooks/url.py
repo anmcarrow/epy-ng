@@ -7,12 +7,12 @@ from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_ope
 
 from epy_reader import __version__
 from epy_reader.ebooks import Ebook
+from epy_reader.ebooks.base import MAX_IMAGE_BYTES
 from epy_reader.models import BookMetadata
 
 REQUEST_TIMEOUT = 15
 MAX_REDIRECTS = 5
 MAX_HTML_BYTES = 5 * 1024 * 1024
-MAX_IMAGE_BYTES = 20 * 1024 * 1024
 READ_CHUNK_BYTES = 64 * 1024
 
 

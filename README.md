@@ -1,6 +1,6 @@
 # `$ epy`
 
-[![Downloads](https://static.pepy.tech/personalized-badge/epy-reader?period=month&units=none&left_color=grey&right_color=brightgreen&left_text=downloads/month)](https://pepy.tech/project/epy-reader)
+[![Downloads](https://static.pepy.tech/personalized-badge/epy-ng-reader?period=month&units=none&left_color=grey&right_color=brightgreen&left_text=downloads/month)](https://pepy.tech/project/epy-ng-reader)
 
 <a href='https://ko-fi.com/P5P4IDCX2' target='_blank'><img height='36' style='border:0px;height:36px;' src='https://storage.ko-fi.com/cdn/kofi2.png?v=3' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>
 
@@ -29,7 +29,14 @@ This is just a fork of [epr](https://github.com/wustho/epr) with these extra fea
 - Via PyPI (Linux and Mac OS)
 
   ```shell
-  pip3 install epy-reader
+  pip3 install epy-ng-reader
+  ```
+
+  Do not install it alongside the legacy `epy-reader` distribution; both use the
+  `epy_reader` import package. Remove the old distribution first:
+
+  ```shell
+  python -m pip uninstall epy-reader
   ```
 
 - Via Pip+Git
@@ -41,7 +48,7 @@ This is just a fork of [epr](https://github.com/wustho/epr) with these extra fea
 - Via AUR
 
   ```shell
-  yay -S epy-ereader-git
+  yay -S epy-git
   ```
 
 - Windows Binary
@@ -71,6 +78,8 @@ To install the checked-out source into the active Python environment with pip in
 python -m pip install .
 epy "/path/to/your book.epub"
 ```
+
+The PyPI distribution is named `epy-ng-reader`; the installed command remains `epy`.
 
 ## Usage
 - `epy /path/to/your/book/book.epub` (quote the path if it contains spaces)

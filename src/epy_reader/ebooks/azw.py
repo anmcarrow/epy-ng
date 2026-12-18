@@ -19,14 +19,19 @@ class Azw(Epub):
         self.tmpepub = os.path.join(self.tmpdir, "mobi8", basename + ".epub")
 
     def initialize(self):
-        with contextlib.redirect_stdout(None):
-            unpack_kindle_book(self.path, self.tmpdir, epubver="A", use_hd=True)
-        self.file = zipfile.ZipFile(self.tmpepub, "r")
-        Epub.initialize(self)
+        try:
+            with contextlib.redirect_stdout(None):
+                unpack_kindle_book(self.path, self.tmpdir, epubver="A", use_hd=True)
+            self.file = zipfile.ZipFile(self.tmpepub, "r")
+            Epub.initialize(self)
+        except Exception:
+            self.cleanup()
+            raise
 
     def cleanup(self) -> None:
         ebook_file = getattr(self, "file", None)
         if isinstance(ebook_file, zipfile.ZipFile):
             ebook_file.close()
-        shutil.rmtree(self.tmpdir)
+        if os.path.exists(self.tmpdir):
+            shutil.rmtree(self.tmpdir)
         return

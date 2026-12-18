@@ -7,13 +7,20 @@ from threading import Thread
 import pytest
 
 import epy_reader.config as config_module
+import epy_reader.ebooks.azw as azw_module
 import epy_reader.ebooks.epub as epub_module
+import epy_reader.ebooks.fictionbook as fictionbook_module
+import epy_reader.ebooks.mobi as mobi_module
 from epy_reader.config import Config
 from epy_reader.ebooks import url as url_module
+from epy_reader.ebooks.azw import Azw
 from epy_reader.ebooks.epub import Epub
+from epy_reader.ebooks.fictionbook import FictionBook
+from epy_reader.ebooks.mobi import Mobi
 from epy_reader.lib import resolve_inside
 from epy_reader.reader import build_command
 from epy_reader.state import State
+from epy_reader.tools.KindleUnpack.kindleunpack import unpackException
 
 
 def test_build_command_keeps_data_as_one_argument():
@@ -214,6 +221,98 @@ def test_resolve_inside_rejects_traversal(tmp_path):
     root.mkdir()
     with pytest.raises(ValueError, match="traversal"):
         resolve_inside(str(root), "../outside.txt")
+
+
+def test_resolve_inside_rejects_symlink_escape(tmp_path):
+    root = tmp_path / "converted"
+    outside = tmp_path / "outside"
+    root.mkdir()
+    outside.mkdir()
+    (root / "link").symlink_to(outside, target_is_directory=True)
+
+    with pytest.raises(ValueError, match="outside the allowed directory"):
+        resolve_inside(str(root), "link/page.xhtml")
+
+
+@pytest.mark.parametrize(
+    ("module", "ebook_type", "extension"),
+    [(mobi_module, Mobi, ".mobi"), (azw_module, Azw, ".azw3")],
+)
+def test_kindle_conversion_failure_removes_temp_directory(
+    tmp_path, monkeypatch, module, ebook_type, extension
+):
+    source = tmp_path / f"book{extension}"
+    source.write_bytes(b"fixture")
+    temp_dir = tmp_path / "conversion"
+    temp_dir.mkdir()
+    monkeypatch.setattr(module.tempfile, "mkdtemp", lambda prefix: str(temp_dir))
+
+    def fail_unpack(_source, output_dir, **_kwargs):
+        (tmp_path / "conversion" / "partial-output").write_bytes(b"partial")
+        assert os.path.realpath(output_dir) == os.path.realpath(temp_dir)
+        raise ValueError("conversion failed")
+
+    monkeypatch.setattr(module, "unpack_kindle_book", fail_unpack)
+    ebook = ebook_type(str(source))
+
+    with pytest.raises(ValueError, match="conversion failed"):
+        ebook.initialize()
+
+    assert not temp_dir.exists()
+    ebook.cleanup()
+
+
+@pytest.mark.parametrize(
+    ("module", "ebook_type", "extension"),
+    [(mobi_module, Mobi, ".mobi"), (azw_module, Azw, ".azw3")],
+)
+def test_invalid_kindle_file_leaves_no_conversion_artifacts(
+    tmp_path, monkeypatch, module, ebook_type, extension
+):
+    source = tmp_path / f"invalid{extension}"
+    source.write_bytes(bytes(78))
+    created_dirs = []
+    real_mkdtemp = module.tempfile.mkdtemp
+
+    def create_temp_dir(prefix):
+        path = real_mkdtemp(prefix=prefix, dir=tmp_path)
+        created_dirs.append(path)
+        return path
+
+    monkeypatch.setattr(module.tempfile, "mkdtemp", create_temp_dir)
+    ebook = ebook_type(str(source))
+
+    with pytest.raises(unpackException, match="Invalid file format"):
+        ebook.initialize()
+
+    assert len(created_dirs) == 1
+    assert all(not os.path.exists(path) for path in created_dirs)
+    assert set(tmp_path.iterdir()) == {source}
+    ebook.cleanup()
+
+
+def test_fb2_rejects_oversized_input(tmp_path, monkeypatch):
+    source = tmp_path / "book.fb2"
+    source.write_text("<FictionBook />")
+    monkeypatch.setattr(fictionbook_module, "MAX_BOOK_FILE_BYTES", 1)
+
+    with pytest.raises(ValueError, match="FB2 exceeds the input file size limit"):
+        FictionBook(str(source))
+
+
+def test_fb2_limits_decoded_image_size(tmp_path, monkeypatch):
+    source = tmp_path / "book.fb2"
+    source.write_text(
+        '<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0">'
+        '<binary id="cover" content-type="image/png">YWJjZA==</binary>'
+        "</FictionBook>"
+    )
+    ebook = FictionBook(str(source))
+    ebook.initialize()
+    monkeypatch.setattr(fictionbook_module, "MAX_IMAGE_BYTES", 3)
+
+    with pytest.raises(ValueError, match="FB2 image exceeds the size limit"):
+        ebook.get_img_bytestr("#cover")
 
 
 @pytest.mark.skipif(os.name != "posix", reason="Unix permission check")
