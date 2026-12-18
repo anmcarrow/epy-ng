@@ -1,14 +1,17 @@
 # `$ epy`
 
-[![Downloads](https://static.pepy.tech/personalized-badge/epy-ng-reader?period=month&units=none&left_color=grey&right_color=brightgreen&left_text=downloads/month)](https://pepy.tech/project/epy-ng-reader)
-
-<a href='https://ko-fi.com/P5P4IDCX2' target='_blank'><img height='36' style='border:0px;height:36px;' src='https://storage.ko-fi.com/cdn/kofi2.png?v=3' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>
+[![Build and tests](https://github.com/anmcarrow/epy-ng/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/anmcarrow/epy-ng/actions/workflows/tests.yml)
+[![CodeQL security scan](https://github.com/anmcarrow/epy-ng/actions/workflows/codeql.yml/badge.svg?branch=master)](https://github.com/anmcarrow/epy-ng/actions/workflows/codeql.yml)
+[![PyPI version](https://img.shields.io/pypi/v/epy-ng-reader)](https://pypi.org/project/epy-ng-reader/)
+[![Python versions](https://img.shields.io/pypi/pyversions/epy-ng-reader)](https://pypi.org/project/epy-ng-reader/)
+[![License](https://img.shields.io/pypi/l/epy-ng-reader)](https://pypi.org/project/epy-ng-reader/)
+[![PyPI downloads per month](https://img.shields.io/pypi/dm/epy-ng-reader)](https://pypistats.org/packages/epy-ng-reader)
 
 ![screenshot](https://raw.githubusercontent.com/wustho/epy/master/screenshot.png)
 
 CLI Ebook Reader.
 
-This is just a fork of [epr](https://github.com/wustho/epr) with these extra features:
+This is a maintained fork of [epr](https://github.com/wustho/epr) with these extra features:
 
 - Supported formats:
   - Epub (.epub, .epub3)
@@ -24,9 +27,11 @@ This is just a fork of [epr](https://github.com/wustho/epr) with these extra fea
 - [Double Spread](#double-spread)
 - Seamless (disabled by default, read [below](#reading-tips-using-epy))
 
+This fork is regularly updated and tested in CI on Linux and macOS.
+
 ## Installation
 
-- Via PyPI (Linux and Mac OS)
+- Via PyPI (Linux and macOS)
 
   ```shell
   pip3 install epy-ng-reader
@@ -43,12 +48,6 @@ This is just a fork of [epr](https://github.com/wustho/epr) with these extra fea
 
   ```shell
   pip3 install git+https://github.com/anmcarrow/epy-ng.git
-  ```
-
-- Via AUR
-
-  ```shell
-  yay -S epy-git
   ```
 
 - Windows Binary
@@ -129,7 +128,7 @@ it's disabled by default.
 
 Config file is available in json format which is located at:
 
-- Linux and Mac OS: `~/.config/epy/configuration.json` or `~/.epy/configuration.json`
+- Linux and macOS: `~/.config/epy/configuration.json` or `~/.epy/configuration.json`
 - Windows: `%USERPROFILE%\.epy\configuration.json`
 
 ## URL Support
