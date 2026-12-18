@@ -345,7 +345,7 @@ class HTMLtoLines(HTMLParser):
 
             endline = len(text)  # -1
 
-            left_adjustment = 3 if n in self.idbull | self.idinde else 0
+            left_adjustment = 3 if n in self.idbull or n in self.idinde else 0
 
             for spans in italic_groups.get(n, []):
                 italics = HTMLtoLines._adjust_wrapped_spans(

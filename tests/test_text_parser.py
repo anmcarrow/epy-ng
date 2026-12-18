@@ -1,5 +1,29 @@
-from epy_reader.models import CharPos, TextMark, TextSpan
-from epy_reader.parser import HTMLtoLines
+from epy_reader.models import CharPos, InlineStyle, TextMark, TextSpan
+from epy_reader.parser import HTMLtoLines, parse_html
+
+
+def test_formatting_positions_in_lists_and_quotes():
+    structure = parse_html(
+        "<p>Before <em>emphasis</em></p>"
+        "<ul><li>A <b>bold</b> item</li><li>Second</li></ul>"
+        "<blockquote>Quoted <em>text</em></blockquote>",
+        textwidth=20,
+    )
+
+    assert structure.text_lines[:7] == (
+        "Before emphasis",
+        "",
+        " - A bold item",
+        "",
+        " - Second",
+        "",
+        "   Quoted text",
+    )
+    assert structure.formatting == (
+        InlineStyle(row=0, col=7, n_letters=8, attr=HTMLtoLines.attr_italic),
+        InlineStyle(row=2, col=5, n_letters=4, attr=HTMLtoLines.attr_bold),
+        InlineStyle(row=6, col=10, n_letters=4, attr=HTMLtoLines.attr_italic),
+    )
 
 
 def test_text_mark_validation_check():

@@ -191,7 +191,8 @@ so line scrolling navigation will act as scrolling page and textwidth is not adj
 
 ## Changelog
 
-- `Unreleased`: Added CodeQL security scanning and macOS CI coverage.
+- `Unreleased`: Added CodeQL security scanning and macOS CI coverage; improved parsing
+  performance for long lists and indented text.
 
 - `v2026.12.18`: Renamed the PyPI distribution to `epy-ng-reader`; the installed command remains `epy`.
   Added Python 3.13 compatibility, improved security handling of URLs and ebook files, and added
